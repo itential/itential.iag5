@@ -1,8 +1,27 @@
 # Changelog
 
-## v1.2.1 (November 12, 2026)
+## v1.3.1 (December 17, 2026)
+
+* Use Python 3.12 in the publish workflow  https://github.com/itential/itential.iag5/pull/53
+
+Full Changelog: https://github.com/itential/itential.iag5/compare/v1.3.0...v1.3.1 
+
+
+## v1.3.0 (December 17, 2026)
+
+* Add OpenTofu CloudFront host to README and verify via repomd.xml  https://github.com/itential/itential.iag5/pull/50
+* Add RHEL/Rocky 10 support
+* Load OS specific vars and install required packages
+* Re-own gateway directories after RPM install for a non-default user  https://github.com/itential/itential.iag5/pull/51
+* Update roles/gateway_server/tasks/load_os_vars.yml
+
+Full Changelog: https://github.com/itential/itential.iag5/compare/v1.2.1...v1.3.0 
+
+
+## v1.2.1 (November 13, 2026)
 
 * Add runner section with runtime_data_dir to server config template
+* Update galaxy version and changelog for release 1.2.1 [skip ci]
 
 Full Changelog: https://github.com/itential/itential.iag5/compare/v1.2.0...v1.2.1 
 
