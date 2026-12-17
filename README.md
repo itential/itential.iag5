@@ -74,12 +74,12 @@ node. That node has its own set of dependencies.
 Itential recommends using a dedicated node running the requirements listed below as the Ansible
 control node. That node should meet or exceed the following specifications:
 
-| Component | Value                |
-|-----------|----------------------|
-| OS        | RHEL8/9 or Rocky 8/9 |
-| RAM       | 4 GB                 |
-| CPUs      | 2                    |
-| Disk      | 20 GB                |
+| Component | Value                       |
+|-----------|-----------------------------|
+| OS        | RHEL 8/9/10 or Rocky 8/9/10 |
+| RAM       | 4 GB                        |
+| CPUs      | 2                           |
+| Disk      | 20 GB                       |
 
 ### Required Python, Ansible, and Ansible modules
 
@@ -138,6 +138,13 @@ install the required repository or download the packages.
 | IAG5 | <https://pypi.org> | When Python is enabled |
 | IAG5 | <https://packages.opentofu.org> | When OpenTofu is enabled |
 | IAG5 | <https://get.opentofu.org> | When OpenTofu is enabled |
+| IAG5 | <https://d3fo0g5hm7lbuv.cloudfront.net> | When OpenTofu is enabled. See the note below |
+
+`https://packages.opentofu.org` redirects the repository metadata, GPG key, and RPM requests to a
+signed CloudFront URL on `d3fo0g5hm7lbuv.cloudfront.net`. That hostname is the OpenTofu package
+host at the time of writing and may change. Allow the host by name, because CloudFront IP
+addresses change, and do not strip or rewrite query strings, because the signature is carried in
+the query string.
 
 > [! WARNING]
 > Neither the IAG5 collection nor the maintainers of the project can not know if any of the above
@@ -257,7 +264,7 @@ nodes.
 
 **&#9432; Note:**
 Although the IAG5 collection can be used to configure nodes that use any supported operating
-system, it is optimized for Rocky/RHEL 8/9.
+system, it is optimized for Rocky/RHEL 8/9/10.
 
 ### Determine the Working and IAG5 Collection Directories
 
@@ -478,6 +485,17 @@ the relocated install directory `usr_t`, which is the label the SELinux policy a
 `/opt/gateway`. It installs `policycoreutils-python-utils`, adds the file context rule with
 `semanage fcontext`, and applies it with `restorecon`. Set `gateway_server_selinux_relabel: false`
 to skip this and manage the label yourself.
+
+#### File Ownership
+
+The `iagctl` RPM sets `itential:itential` ownership on the install, configuration, data and log
+directories, and on the files it creates in them (such as `gateway.conf`, `gateway.db` and
+`gateway.log`), every time it is installed or upgraded. When `gateway_server_user` or
+`gateway_server_group` is not `itential`, the collection runs `chown -hR` on those four directories
+after the RPM install so that `gateway_server_user:gateway_server_group` owns everything. Without
+this, the `iagctl` service, which runs as `gateway_server_user`, cannot execute the binary or write
+to the log directory and fails to start. This applies whether or not the directories are relocated,
+and nothing is changed when both variables are `itential`.
 
 #### Additional Notes
 

@@ -26,6 +26,20 @@
     - "{{ gateway_secrets_encrypt_key_dir }}"
     - "{{ gateway_server_log_server_dir }}"
 
+- name: Install the required packages
+  ansible.builtin.dnf:
+    name: "{{ gateway_server_required_packages }}"
+    state: present
+  when: not gateway_offline_install_enabled | bool
+
+- name: Install the required packages (offline)
+  ansible.builtin.import_role:
+    name: itential.iag5.offline
+    tasks_from: install-rpms
+  vars:
+    offline_rpms_path: "{{ gateway_offline_control_node_rpms_dir }}/required"
+  when: gateway_offline_install_enabled | bool
+
 - name: Install the gateway packages (offline)
   ansible.builtin.import_role:
     name: itential.iag5.offline
@@ -117,6 +131,24 @@
         path: "{{ gateway_server_download_dir.path }}"
         state: absent
       changed_when: false
+
+# The iagctl RPM hardcodes itential:itential ownership on the install, config, log and data
+# directories (and the files it creates in them, such as gateway.log and gateway.db) on both
+# install and upgrade. Re-own them to gateway_server_user/gateway_server_group so the service
+# can run as a non-default user. chown is used instead of the file module with recurse because
+# it is much faster on large trees, and -h re-owns symlinks rather than their targets.
+- name: Set ownership of the gateway files after the RPM install
+  ansible.builtin.command:
+    argv:
+      - chown
+      - -hR
+      - "{{ gateway_server_user }}:{{ gateway_server_group }}"
+      - "{{ gateway_server_install_dir }}"
+      - "{{ gateway_server_config_dir }}"
+      - "{{ gateway_server_data_dir }}"
+      - "{{ gateway_server_log_server_dir }}"
+  changed_when: true
+  when: gateway_server_user != 'itential' or gateway_server_group != 'itential'
 
 - name: Configure SELinux for the relocated install directory
   ansible.builtin.include_tasks:

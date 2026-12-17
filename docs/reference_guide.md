@@ -98,15 +98,16 @@ the `iag5_servers` or `iag5_runners` group vars.
 | `gateway_server_features_mcp_enabled` | Boolean | Enables or disables MCP (Model Context Protocol) features. When you set this variable to false, MCP commands and endpoints are not available. Available in Gateway 5.5 and later. | false |
 | `gateway_server_features_opentofu_enabled` | Boolean | Enables or disables all OpenTofu features. When you set this variable to false, the gateway disables the management of OpenTofu plans and the execution of OpenTofu services. | true |
 | `gateway_server_features_python_enabled` | Boolean | Enables or disables all Python features. When you set this variable to false, the gateway disables the management of Python scripts and the execution of Python services. | true |
-| `gateway_server_user` | String | The server user. All server files and the service will be owned by this user. | itential |
-| `gateway_server_group` | String | The server group. | itential |
+| `gateway_server_user` | String | The server user. All server files and the service will be owned by this user. The `iagctl` RPM sets `itential:itential` ownership on the install, config, data and log directories, so when this is not `itential` the collection re-owns them with `chown -hR` after the RPM install. | itential |
+| `gateway_server_group` | String | The server group. See `gateway_server_user` for how ownership is applied when this is not `itential`. | itential |
 | `gateway_server_install_dir` | String | The directory containing the `iagctl` binary. When this differs from the default, the RPM is installed with `rpm -Uvh --relocate`. Requires a relocatable RPM (iagctl v5.5.4 and later). | /opt/gateway |
 | `gateway_server_selinux_relabel` | Boolean | When `gateway_server_install_dir` is overridden and SELinux is enabled, label it `usr_t` (the policy default for `/opt/gateway`) with `semanage fcontext` and `restorecon` so systemd can execute the binary. Set to false to manage the label yourself. | true |
 | `gateway_server_selinux_packages` | List of String | The packages that provide the SELinux policy tools used to label a relocated `gateway_server_install_dir`. Downloaded by the download playbook and installed from the control node in offline mode. | - policycoreutils-python-utils |
 | `gateway_server_config_dir` | String | The directory containing the server configuration files. When this differs from the default, the RPM prefix is relocated (see `gateway_server_install_dir`). | /etc/gateway |
 | `gateway_server_data_dir` | String | The directory containing the server data files. When this differs from the default, the RPM prefix is relocated (see `gateway_server_install_dir`). | /var/lib/gateway |
 | `gateway_server_cache_dir` | String | The directory used for the venv cache. | /var/cache/gateway |
-| `gateway_server_python_packages` | List of String | The list of Python packages to install. | - python3.11<br>- python3.11-pip<br>- python3.12<br>- python3.12-pip |
+| `gateway_server_required_packages` | List of String | The packages the `iagctl` RPM depends on. They are installed before the RPM because a relocated install uses `rpm`, which does not resolve dependencies. Downloaded by the download playbook and installed from the control node in offline mode. | - openssl |
+| `gateway_server_python_packages` | List of String | The list of Python packages to install. | EL8/9: python3.11, python3.11-pip, python3.12, python3.12-pip<br>EL10: python3.12, python3.12-pip |
 | `gateway_server_python_executable` | String | The path to the Python executable. | /usr/bin/python3.12 |
 | `gateway_server_pip_executable` | String | The path to the Pip executable. | /usr/bin/pip3.12 |
 | `gateway_server_local_bin_dir` | String | The server local binnary directory. | "/home/{{ gateway_server_user }}/.local/bin" |
